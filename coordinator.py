@@ -44,6 +44,10 @@ from .const import (
     API_ATTR_Z_ENDSTOP_STATUS,
     API_ATTR_FILAMENT_ENDSTOP_STATUS,
     API_ATTR_BED_LEVELING_STATUS,
+    ENDPOINT_CONTROL,
+    CMD_STREAM_CTRL,
+    STREAM_ACTION_OPEN,
+    STREAM_ACTION_CLOSE,
 )
 from .flashforge_tcp import FlashforgeTCPClient
 
@@ -629,6 +633,20 @@ class FlashforgeDataUpdateCoordinator(DataUpdateCoordinator):
             action_desc = "TURN LIGHT OFF"
         success, _ = await self._send_tcp_command(command, action_desc)
         return success
+
+    async def set_camera_stream(self, on: bool) -> bool:
+        """Opens or closes the printer's onboard camera stream via HTTP (streamCtrl_cmd).
+
+        Unlike every other control here, this isn't an M-code — no TCP command
+        for the camera exists per issue #103 — it's an HTTP POST to
+        :8898/control, same auth payload as /detail.
+        """
+        action = STREAM_ACTION_OPEN if on else STREAM_ACTION_CLOSE
+        result = await self._send_http_command(
+            ENDPOINT_CONTROL,
+            {"cmd": CMD_STREAM_CTRL, "args": {"action": action}},
+        )
+        return result is not None
 
     async def set_extruder_temperature(self, temperature: int):
         """Sets the extruder temperature using TCP M-code ~M104."""

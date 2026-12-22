@@ -45,6 +45,23 @@ toggle_light:
       selector:
         boolean: {}
 
+set_camera_stream:
+  name: Set Camera Stream
+  description: >-
+    Open or close the printer's onboard camera stream. Useful when the
+    camera has gotten stuck and stopped responding without needing to
+    power-cycle the printer.
+  fields:
+    state:
+      name: State
+      description: >-
+        The desired state of the camera stream. Set to true to open (start)
+        the stream, false to close (stop) it.
+      required: true
+      example: true
+      selector:
+        boolean: {}
+
 resume_print:
   name: Resume Print
   description: >-

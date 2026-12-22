@@ -10,6 +10,7 @@ from .const import (
     CONF_PRINTING_SCAN_INTERVAL,
     DEFAULT_PRINTING_SCAN_INTERVAL,
     SERVICE_MOVE_RELATIVE,
+    SERVICE_SET_CAMERA_STREAM,
 )
 from .coordinator import FlashforgeDataUpdateCoordinator
 from homeassistant.core import ServiceCall  # For type hinting
@@ -59,7 +60,15 @@ SERVICE_TEST_M601_CONTROL_SESSION = (
 
 
 # Platforms
-PLATFORMS = ["sensor", "camera", "binary_sensor", "number", "select", "button"]
+PLATFORMS = [
+    "sensor",
+    "camera",
+    "binary_sensor",
+    "number",
+    "select",
+    "button",
+    "switch",
+]
 
 
 async def async_setup(hass: HomeAssistant, config: dict) -> bool:
@@ -139,6 +148,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         coordinator = hass.data[DOMAIN][entry.entry_id]
         state = call.data["state"]
         await coordinator.toggle_light(state)
+
+    async def handle_set_camera_stream(call):
+        """Handle the service call to open/close the printer's camera stream."""
+        coordinator = hass.data[DOMAIN][entry.entry_id]
+        state = call.data["state"]
+        await coordinator.set_camera_stream(state)
 
     async def handle_resume_print(call):
         """Handle the service call to resume the print."""
@@ -378,6 +393,16 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
             }
         ),
     )
+    hass.services.async_register(
+        DOMAIN,
+        SERVICE_SET_CAMERA_STREAM,
+        handle_set_camera_stream,
+        schema=vol.Schema(
+            {
+                vol.Required("state"): cv.boolean,
+            }
+        ),
+    )
     hass.services.async_register(DOMAIN, SERVICE_RESUME_PRINT, handle_resume_print)
     hass.services.async_register(
         DOMAIN,
@@ -533,6 +558,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 SERVICE_START_PRINT,
                 SERVICE_CANCEL_PRINT,
                 SERVICE_TOGGLE_LIGHT,
+                SERVICE_SET_CAMERA_STREAM,
                 SERVICE_RESUME_PRINT,
                 SERVICE_SET_EXTRUDER_TEMPERATURE,
                 SERVICE_SET_BED_TEMPERATURE,

@@ -93,6 +93,12 @@ MJPEG_DEFAULT_PORT = 8080
 MJPEG_STREAM_PATH = "/?action=stream"
 MJPEG_DUMMY_URL = "http://0.0.0.0/"
 
+# Camera stream control (HTTP :8898/control, cmd: streamCtrl_cmd)
+ENDPOINT_CONTROL = "/control"
+CMD_STREAM_CTRL = "streamCtrl_cmd"
+STREAM_ACTION_OPEN = "open"
+STREAM_ACTION_CLOSE = "close"
+
 # TCP Command Path Prefixes (for M23 start print command)
 TCP_CMD_PRINT_FILE_PREFIX_USER = "0:/user/"
 TCP_CMD_PRINT_FILE_PREFIX_ROOT = "0:/"
@@ -137,6 +143,7 @@ SERVICE_START_PRINT = "start_print"
 SERVICE_SET_EXTRUDER_TEMPERATURE = "set_extruder_temperature"
 SERVICE_SET_BED_TEMPERATURE = "set_bed_temperature"
 SERVICE_SET_FAN_SPEED = "set_fan_speed"
+SERVICE_SET_CAMERA_STREAM = "set_camera_stream"
 
 # Device identity constants
 MANUFACTURER = "Flashforge"
