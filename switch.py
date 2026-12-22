@@ -6,9 +6,10 @@ from typing import List
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
-from .const import DOMAIN, SERVICE_SET_CAMERA_STREAM
+from .const import DOMAIN
 from .coordinator import FlashforgeDataUpdateCoordinator
 from .entity import FlashforgeEntity
 
@@ -48,16 +49,14 @@ class CameraStreamSwitch(FlashforgeEntity, SwitchEntity):
 
     async def async_turn_on(self, **kwargs) -> None:
         """Open the camera stream."""
-        await self.hass.services.async_call(
-            DOMAIN, SERVICE_SET_CAMERA_STREAM, {"state": True}, blocking=True
-        )
+        if not await self.coordinator.set_camera_stream(True):
+            raise HomeAssistantError("Failed to open the printer's camera stream")
         self._attr_is_on = True
         self.async_write_ha_state()
 
     async def async_turn_off(self, **kwargs) -> None:
         """Close the camera stream."""
-        await self.hass.services.async_call(
-            DOMAIN, SERVICE_SET_CAMERA_STREAM, {"state": False}, blocking=True
-        )
+        if not await self.coordinator.set_camera_stream(False):
+            raise HomeAssistantError("Failed to close the printer's camera stream")
         self._attr_is_on = False
         self.async_write_ha_state()

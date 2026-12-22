@@ -564,7 +564,7 @@ class FlashforgeDataUpdateCoordinator(DataUpdateCoordinator):
         if extra_payload:
             payload.update(extra_payload)
 
-        _LOGGER.debug(f"Sending HTTP command to {url} with payload: {payload}")
+        _LOGGER.debug(f"Sending HTTP command to {url} with payload: {extra_payload}")
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.post(
